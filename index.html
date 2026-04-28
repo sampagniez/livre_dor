@@ -152,13 +152,33 @@
     }
 
     /* Video */
+    .video-wrap-outer {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 0.5rem;
+    }
+
     .video-wrap {
       position: relative;
       background: #0d0d0d;
-      aspect-ratio: 16/9;
-      border-radius: 1px;
+      aspect-ratio: 9/16;
+      width: 55%;
+      border-radius: 28px;
       overflow: hidden;
-      margin-bottom: 0.5rem;
+      box-shadow:
+        0 0 0 6px #1a1a1a,
+        0 0 0 8px #333,
+        0 14px 36px rgba(0,0,0,0.22);
+    }
+
+    .video-wrap::before {
+      content: '';
+      position: absolute;
+      top: 11px; left: 50%; transform: translateX(-50%);
+      width: 44px; height: 5px;
+      background: #111;
+      border-radius: 3px;
+      z-index: 5;
     }
 
     #preview {
@@ -338,16 +358,18 @@
 
   <div id="form">
 
-    <div class="video-wrap">
-      <video id="preview" autoplay muted playsinline></video>
-      <div class="overlay">
-        <svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.2" viewBox="0 0 24 24">
-          <path d="M15 10l4.553-2.276A1 1 0 0121 8.723v6.554a1 1 0 01-1.447.894L15 14M3 8a2 2 0 012-2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z"/>
-        </svg>
-        <span>Activer la caméra</span>
-      </div>
-      <div class="timer" id="timer">
-        <span class="dot"></span><span id="t">0:00</span>
+    <div class="video-wrap-outer">
+      <div class="video-wrap">
+        <video id="preview" autoplay muted playsinline></video>
+        <div class="overlay">
+          <svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.2" viewBox="0 0 24 24">
+            <path d="M15 10l4.553-2.276A1 1 0 0121 8.723v6.554a1 1 0 01-1.447.894L15 14M3 8a2 2 0 012-2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z"/>
+          </svg>
+          <span>Activer la caméra</span>
+        </div>
+        <div class="timer" id="timer">
+          <span class="dot"></span><span id="t">0:00</span>
+        </div>
       </div>
     </div>
 
