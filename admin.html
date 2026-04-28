@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Livre d'or — Administration</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin:0; padding:0; }
+    :root {
+      --cream: #f5f0e8; --gold: #c9a96e; --dark: #1a1714; --text: #3d3530;
+      --muted: #8a7d72; --card: rgba(255,255,255,0.8);
+    }
+    body {
+      background: var(--cream); font-family: 'DM Sans', sans-serif;
+      color: var(--text); min-height: 100vh; padding: 2rem 1rem;
+    }
+    .container { max-width: 1100px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 3rem; }
+    .ornament {
+      font-family: 'Cormorant Garamond', serif; font-size: 1rem;
+      color: var(--gold); letter-spacing: 0.4em; text-transform: uppercase;
+      margin-bottom: 0.8rem;
+    }
+    h1 { font-family: 'Cormorant Garamond', serif; font-size: 2.8rem; font-weight: 300; }
+    h1 em { font-style: italic; color: var(--gold); }
+
+    .config-section {
+      background: rgba(255,255,255,0.7); border: 1px solid rgba(201,169,110,0.25);
+      border-radius: 4px; padding: 2rem; margin-bottom: 2rem;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+    }
+    .config-section h2 {
+      font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; font-weight: 300;
+      margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;
+    }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    label { display: block; font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.4rem; font-weight: 500; }
+    input[type="text"], input[type="password"] {
+      width: 100%; padding: 0.7rem 0.9rem; border: 1px solid rgba(201,169,110,0.3);
+      border-radius: 3px; background: rgba(255,255,255,0.9); font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem; outline: none;
+    }
+    input:focus { border-color: var(--gold); }
+    .btn {
+      padding: 0.75rem 1.5rem; border: none; border-radius: 3px;
+      font-family: 'DM Sans', sans-serif; font-size: 0.9rem; font-weight: 500;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .btn-primary { background: var(--gold); color: white; margin-top: 1rem; }
+    .btn-primary:hover { background: #b8954a; }
+
+    .videos-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+    .video-card {
+      background: var(--card); border: 1px solid rgba(201,169,110,0.2);
+      border-radius: 4px; overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+      animation: fadeUp 0.4s ease both;
+    }
+    .video-card video { width: 100%; aspect-ratio: 16/9; object-fit: cover; background: var(--dark); display: block; }
+    .video-info { padding: 1rem 1.2rem; }
+    .video-name { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; font-weight: 400; margin-bottom: 0.3rem; }
+    .video-msg { font-size: 0.85rem; color: var(--muted); font-style: italic; margin-bottom: 0.5rem; min-height: 1.2em; }
+    .video-meta { font-size: 0.75rem; color: var(--muted); }
+
+    .empty-state {
+      text-align: center; padding: 4rem 2rem; color: var(--muted);
+    }
+    .empty-state p { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; font-weight: 300; }
+    .empty-state small { font-size: 0.85rem; margin-top: 0.5rem; display: block; }
+
+    .stats { display: flex; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap; }
+    .stat-card {
+      background: var(--card); border: 1px solid rgba(201,169,110,0.2);
+      border-radius: 4px; padding: 1.2rem 1.5rem; flex: 1; min-width: 120px;
+      text-align: center;
+    }
+    .stat-num { font-family: 'Cormorant Garamond', serif; font-size: 2.5rem; color: var(--gold); font-weight: 300; }
+    .stat-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+
+    #loading { text-align: center; padding: 3rem; color: var(--muted); }
+    #loading .spinner {
+      width: 32px; height: 32px; border: 2px solid var(--gold-light);
+      border-top-color: var(--gold); border-radius: 50%; animation: spin 0.8s linear infinite;
+      margin: 0 auto 1rem;
+    }
+
+    @keyframes fadeUp { from { opacity:0; transform:translateY(15px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="ornament">Administration</div>
+    <h1>Livre d'or <em>vidéo</em></h1>
+  </header>
+
+  <div class="config-section">
+    <h2>⚙️ Configuration Cloudinary</h2>
+    <div class="field-row">
+      <div>
+        <label for="cloud-name">Cloud Name</label>
+        <input type="text" id="cloud-name" placeholder="votre-cloud-name" />
+      </div>
+      <div>
+        <label for="api-key">API Key</label>
+        <input type="text" id="api-key" placeholder="123456789012345" />
+      </div>
+      <div>
+        <label for="api-secret">API Secret</label>
+        <input type="password" id="api-secret" placeholder="••••••••••••••••" />
+      </div>
+      <div>
+        <label for="tag-filter">Tag (optionnel)</label>
+        <input type="text" id="tag-filter" placeholder="livre_dor" value="livre_dor" />
+      </div>
+    </div>
+    <p style="font-size:0.78rem;color:var(--muted);margin-top:0.8rem">
+      ⚠️ Pour utiliser cette page admin localement uniquement (les credentials ne doivent jamais être exposés publiquement).
+      Alternativement, utilisez directement le <strong>dashboard Cloudinary</strong> pour gérer vos vidéos.
+    </p>
+    <button class="btn btn-primary" onclick="loadVideos()">🔍 Charger les messages</button>
+  </div>
+
+  <div id="stats-area" style="display:none">
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-num" id="count-videos">0</div>
+        <div class="stat-label">Messages vidéo</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="count-duration">0</div>
+        <div class="stat-label">Minutes enregistrées</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="loading" style="display:none">
+    <div class="spinner"></div>
+    Chargement des messages…
+  </div>
+
+  <div id="videos-container">
+    <div class="empty-state">
+      <p>Aucun message chargé</p>
+      <small>Configurez vos identifiants Cloudinary et cliquez sur « Charger les messages »</small>
+    </div>
+  </div>
+
+  <div style="margin-top:3rem;padding:1.5rem;background:rgba(255,255,255,0.6);border:1px solid rgba(201,169,110,0.2);border-radius:4px;font-size:0.82rem;color:var(--muted);">
+    <strong style="color:var(--text)">💡 Astuce :</strong> Vous pouvez aussi gérer toutes vos vidéos directement depuis le
+    <a href="https://console.cloudinary.com/console/media_library" target="_blank" style="color:var(--gold)">Dashboard Cloudinary → Media Library</a>.
+    Filtrez par tag <code>livre_dor</code> pour retrouver tous les messages.
+  </div>
+</div>
+
+<script>
+async function loadVideos() {
+  const cloudName = document.getElementById('cloud-name').value.trim();
+  const apiKey = document.getElementById('api-key').value.trim();
+  const apiSecret = document.getElementById('api-secret').value.trim();
+  const tag = document.getElementById('tag-filter').value.trim() || 'livre_dor';
+
+  if (!cloudName || !apiKey || !apiSecret) {
+    alert('Veuillez remplir les identifiants Cloudinary.');
+    return;
+  }
+
+  document.getElementById('loading').style.display = 'block';
+  document.getElementById('videos-container').innerHTML = '';
+  document.getElementById('stats-area').style.display = 'none';
+
+  try {
+    // Note: This direct API call works only in local/trusted environments
+    // For production, use a backend proxy
+    const credentials = btoa(`${apiKey}:${apiSecret}`);
+    const url = `https://api.cloudinary.com/v1_1/${cloudName}/resources/video?tags=true&context=true&max_results=100`;
+
+    const res = await fetch(url, {
+      headers: { 'Authorization': `Basic ${credentials}` }
+    });
+
+    if (!res.ok) throw new Error('Erreur API: ' + res.status);
+    const data = await res.json();
+
+    // Filter by tag
+    const videos = data.resources.filter(v =>
+      !tag || (v.tags && v.tags.includes(tag))
+    );
+
+    document.getElementById('loading').style.display = 'none';
+    renderVideos(videos, cloudName);
+
+  } catch(e) {
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('videos-container').innerHTML = `
+      <div class="empty-state">
+        <p>Erreur de chargement</p>
+        <small>${e.message}<br><br>Conseil : utilisez le <a href="https://console.cloudinary.com/console/media_library" target="_blank" style="color:var(--gold)">Dashboard Cloudinary</a> directement.</small>
+      </div>`;
+  }
+}
+
+function renderVideos(videos, cloudName) {
+  document.getElementById('stats-area').style.display = 'block';
+  document.getElementById('count-videos').textContent = videos.length;
+
+  const totalSec = videos.reduce((acc, v) => acc + (v.duration || 0), 0);
+  document.getElementById('count-duration').textContent = Math.round(totalSec / 60);
+
+  if (!videos.length) {
+    document.getElementById('videos-container').innerHTML = `
+      <div class="empty-state"><p>Aucun message trouvé</p><small>Le tag "${document.getElementById('tag-filter').value}" ne correspond à aucune vidéo.</small></div>`;
+    return;
+  }
+
+  const grid = document.createElement('div');
+  grid.className = 'videos-grid';
+
+  videos.sort((a,b) => new Date(b.created_at) - new Date(a.created_at));
+
+  videos.forEach((v, i) => {
+    const ctx = v.context?.custom || {};
+    const name = ctx.name || v.public_id.split('/').pop().split('_')[2] || 'Invité';
+    const message = ctx.message || '';
+    const date = ctx.date || new Date(v.created_at).toLocaleDateString('fr-FR');
+    const videoUrl = `https://res.cloudinary.com/${cloudName}/video/upload/${v.public_id}.mp4`;
+
+    const card = document.createElement('div');
+    card.className = 'video-card';
+    card.style.animationDelay = (i * 0.05) + 's';
+    card.innerHTML = `
+      <video src="${videoUrl}" controls preload="metadata"></video>
+      <div class="video-info">
+        <div class="video-name">${escapeHtml(name)}</div>
+        ${message ? `<div class="video-msg">"${escapeHtml(message)}"</div>` : ''}
+        <div class="video-meta">📅 ${date} · ⏱ ${formatDuration(v.duration)}</div>
+      </div>`;
+    grid.appendChild(card);
+  });
+
+  document.getElementById('videos-container').appendChild(grid);
+}
+
+function formatDuration(sec) {
+  if (!sec) return '–';
+  const m = Math.floor(sec / 60), s = Math.round(sec % 60);
+  return m > 0 ? `${m}min ${s}s` : `${s}s`;
+}
+
+function escapeHtml(t) {
+  return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>
